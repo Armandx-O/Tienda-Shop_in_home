@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shop in Home — Catálogo (WhatsApp)</title>
+  <meta name="description" content="Catálogo de Shop in Home con carrito y pedido por WhatsApp.">
+  <!-- Fuente -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"><style>
+:root{
+  --bg:#f6f8fa;
+  --card:#ffffff;
+  --muted:#6b6f73;
+  --primary:#2b87d8;
+  --accent:#25D366;
+  --radius:12px;
+  --shadow:0 8px 24px rgba(27,31,35,.06);
+  --border:#e6e9ec;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+
+body{
+  margin:0;
+  font-family:"Poppins",system-ui;
+  background:linear-gradient(180deg,#fbfdff 0%,var(--bg) 100%);
+  color:var(--muted);
+  padding-bottom:140px;
+}
+
+/* HEADER */
+header.appbar{
+  position:sticky;
+  top:0;
+  z-index:1100;
+  background:rgba(255,255,255,.9);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  gap:16px;
+  padding:12px 18px;
+  align-items:center;
+}
+
+.brand{display:flex;gap:12px;align-items:center}
+.brand img{width:48px;height:48px;border-radius:10px}
+.brand h1{margin:0;font-size:1.05rem;color:#1f2933}
+.brand p{margin:0;font-size:.78rem}
+
+.header-actions{
+  margin-left:auto;
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+.search{
+  display:flex;
+  gap:8px;
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:8px;
+  border-radius:12px;
+  width:420px;
+}
+
+.search input{
+  flex:1;
+  border:0;
+  outline:0;
+}
+
+.search button{
+  background:var(--primary);
+  border:0;
+  color:#fff;
+  padding:8px 12px;
+  border-radius:8px;
+}
+
+.icon-btn{
+  border:1px solid var(--border);
+  background:none;
+  padding:8px 10px;
+  border-radius:10px;
+}
+
+/* CONTENIDO */
+.container{max-width:1150px;margin:auto;padding:0 16px}
+
+.catalog{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+}
+
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:12px;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.thumb{
+  width:100%;
+  height:160px;
+  object-fit:contain;
+  border-radius:10px;
+}
+
+.meta{
+  margin-top:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.actions{
+  display:flex;
+  gap:8px;
+}
+
+.btn{
+  flex:1;
+  padding:10px;
+  border-radius:10px;
+  border:0;
+}
+
+.btn.add{background:var(--primary);color:#fff}
+.btn.info{border:1px solid var(--border);background:none}
+
+/* CARRITO */
+.cart-drawer{
+  position:fixed;
+  right:18px;
+  bottom:120px;
+  width:340px;
+  background:var(--card);
+  border-radius:14px;
+  box-shadow:0 20px 50px rgba(0,0,0,.2);
+  z-index:1200;
+}
+
+/* WHATSAPP */
+.whatsapp-float{
+  position:fixed;
+  right:18px;
+  bottom:20px;
+  background:var(--accent);
+  color:#fff;
+  padding:14px 18px;
+  border-radius:999px;
+  font-weight:800;
+  z-index:1300;
+}
+
+/* ===================== */
+/* RESPONSIVE */
+/* ===================== */
+
+/* TABLETS */
+@media (max-width:1023px){
+  .catalog{grid-template-columns:repeat(2,1fr)}
+  .search{width:300px}
+}
+
+/* CELULARES */
+@media (max-width:640px){
+  header.appbar{
+    flex-direction:column;
+    align-items:stretch;
+  }
+
+  .header-actions{
+    flex-direction:column;
+    width:100%;
+  }
+
+  .search{
+    width:100%;
+  }
+
+  .catalog{
+    grid-template-columns:1fr;
+  }
+
+  .actions{
+    flex-direction:column;
+  }
+
+  .cart-drawer{
+    width:95%;
+    right:2.5%;
+    bottom:110px;
+  }
+
+  .whatsapp-float{
+    width:calc(100% - 40px);
+    right:20px;
+    text-align:center;
+    justify-content:center;
+  }
+}
+</style>
+  
+</head>
+<body>
+  <header class="appbar" role="banner">
+    <div class="brand" aria-hidden="false">
+      <img src="Logotienda.jpeg" alt="Logo tienda" class="logo" onerror="this.style.display='none'">
+      <div>
+        <h1>Shop in Home</h1>
+        <p>Comprar en Casa — Catálogo</p>
+      </div>
+    </div>
+
+    <div class="header-actions" role="search">
+      <div class="search" aria-label="Buscar productos">
+        <input id="searchInput" type="search" placeholder="Buscar productos, marcas..." aria-label="Buscar productos">
+        <button id="clearSearch" title="Limpiar búsqueda" style="display:none;">✕</button>
+        <button id="searchBtn" aria-label="Buscar">Buscar</button>
+      </div>
+
+      <button id="cartToggle" class="icon-btn" aria-expanded="false" title="Ver carrito">🛒 <span id="cartCount">0</span></button>
+      <button id="mobileViewBtn" class="icon-btn" title="Cambiar vista (móvil)">☰</button>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    <div class="address">📍 Calle 3 Oriente #406 — San Miguel Xaltepec, Palmar de Bravo, Puebla</div>
+
+    <section class="controls" aria-label="Controles de catálogo">
+      <div class="chips" id="categories"></div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="view-switch" role="tablist" aria-label="Cambiar vista">
+          <button id="gridViewBtn" class="active" title="Rejilla">🟦</button>
+          <button id="listViewBtn" title="Lista">📋</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog" class="catalog" aria-live="polite"></section>
+
+    <div id="emptyState" class="empty" style="display:none;">
+      <p style="font-weight:700;margin-bottom:8px;">No se encontraron productos</p>
+      <p class="small">Intenta otra búsqueda o selecciona otra categoría.</p>
+    </div>
+  </main>
+
+  <!-- Cart drawer -->
+  <aside id="cartDrawer" class="cart-drawer" style="display:none;" aria-hidden="true">
+    <div class="cart-header">
+      <div>
+        <strong>Carrito</strong>
+        <div class="small" id="cartCountText">0 artículos</div>
+      </div>
+      <div>
+        <button id="closeCart" class="icon-btn" title="Cerrar">✕</button>
+      </div>
+    </div>
+
+    <div class="cart-list" id="cartList">
+      <!-- items -->
+    </div>
+
+    <div class="cart-footer">
+      <div>
+        <div class="small">Subtotal</div>
+        <div style="font-weight:800;color:var(--primary)" id="cartTotal">$0.00</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="checkoutBtn" class="btn add">Pagar</button>
+        <button id="clearCartBtn" class="btn info">Vaciar</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- WhatsApp floating button -->
+  <div id="whatsappFloat" class="whatsapp-float" title="Pedir por WhatsApp" role="button" aria-label="Pedir por WhatsApp">
+    <span>🟢 Pedir por WhatsApp</span>
+  </div>
+
+  <!-- Checkout modal -->
+  <div id="checkoutModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <h3>Finalizar pedido</h3>
+    <form id="checkoutForm">
+      <div class="field">
+        <label class="small" for="custName">Nombre completo</label>
+        <input id="custName" name="name" required placeholder="Nombre completo">
+      </div>
+      <div class="field">
+        <label class="small" for="custPhone">Teléfono</label>
+        <input id="custPhone" name="phone" required placeholder="WhatsApp (ej. 5512345678)">
+      </div>
+      <div class="field">
+        <label class="small" for="custAddress">Dirección</label>
+        <textarea id="custAddress" name="address" rows="3" required placeholder="Calle, número, colonia, ciudad"></textarea>
+      </div>
+      <div class="field">
+        <label class="small" for="custNotes">Comentarios (opcional)</label>
+        <input id="custNotes" name="notes" placeholder="Ej. Dejar en la puerta">
+      </div>
+
+      <div class="actions">
+        <button type="button" id="cancelCheckout" class="btn info">Cancelar</button>
+        <button type="submit" class="btn add">Enviar por WhatsApp</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    /***************************
+     * Número de WhatsApp del comercio
+     * (el número que diste: 2203201384; se usa +52 como código país)
+     ***************************/
+    const SHOP_WA_NUMBER = '52' + '2203201384'; // forma: 52xxxxxxxxxx (sin signos ni espacios)
+
+    /* Datos de ejemplo - reemplaza con los tuyos si quieres */
+    const PRODUCTS = [
+      { id:1, title:"Producto 1", price:20, category:"Todos", img:"Producto1.jpeg", desc:"Descripción breve del producto 1." },
+      { id:2, title:"Producto 2", price:35, category:"Bebidas", img:"Producto2.jpeg", desc:"Bebida refrescante." },
+      { id:3, title:"Producto 3", price:50, category:"Snacks", img:"Producto3.jpeg", desc:"Snack delicioso." },
+      { id:4, title:"Producto 4", price:15, category:"Limpieza", img:"Producto4.jpeg", desc:"Producto de limpieza." },
+      { id:5, title:"Producto 5", price:28, category:"Hogar", img:"Producto5.jpeg", desc:"Artículo para el hogar." },
+      { id:6, title:"Producto 6", price:12, category:"Promociones", img:"Producto6.jpeg", desc:"Oferta limitada." },
+      { id:7, title:"Producto 7", price:19, category:"Snacks", img:"Producto7.jpeg", desc:"Snack 2." },
+      { id:8, title:"Producto 8", price:42, category:"Bebidas", img:"Producto8.jpeg", desc:"Bebida premium." },
+      { id:9, title:"Producto 9", price:9, category:"Limpieza", img:"Producto9.jpeg", desc:"Pequeño limpiador." },
+      { id:10, title:"Producto 10", price:60, category:"Hogar", img:"Producto10.jpeg", desc:"Decoración para casa." },
+      { id:11, title:"Producto 11", price:22, category:"Promociones", img:"Producto11.jpeg", desc:"Combo promo." },
+      { id:12, title:"Producto 12", price:18, category:"Snacks", img:"Producto12.jpeg", desc:"Snack 3." }
+    ];
+
+    /* Estado */
+    let state = {
+      view: 'grid',          // 'grid' | 'list'
+      query: '',
+      category: 'Todos',
+      cart: loadCart()
+    };
+
+    /* DOM refs */
+    const catalogEl = document.getElementById('catalog');
+    const categoriesEl = document.getElementById('categories');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearch = document.getElementById('clearSearch');
+    const gridBtn = document.getElementById('gridViewBtn');
+    const listBtn = document.getElementById('listViewBtn');
+    const cartCountEl = document.getElementById('cartCount');
+    const cartToggle = document.getElementById('cartToggle');
+    const cartDrawer = document.getElementById('cartDrawer');
+    const cartList = document.getElementById('cartList');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const cartCountText = document.getElementById('cartCountText');
+    const closeCart = document.getElementById('closeCart');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const clearCartBtn = document.getElementById('clearCartBtn');
+    const emptyState = document.getElementById('emptyState');
+    const whatsappFloat = document.getElementById('whatsappFloat');
+    const checkoutModal = document.getElementById('checkoutModal');
+    const checkoutForm = document.getElementById('checkoutForm');
+    const cancelCheckout = document.getElementById('cancelCheckout');
+
+    /* Inicialización */
+    renderCategories();
+    renderCatalog();
+    renderCart();
+
+    /* Eventos */
+    searchInput.addEventListener('input', (e)=>{
+      state.query = e.target.value.trim().toLowerCase();
+      clearSearch.style.display = state.query ? 'inline-block' : 'none';
+      renderCatalog();
+    });
+    clearSearch.addEventListener('click', ()=>{
+      searchInput.value = '';
+      state.query = '';
+      clearSearch.style.display = 'none';
+      renderCatalog();
+    });
+    gridBtn.addEventListener('click', ()=>setView('grid'));
+    listBtn.addEventListener('click', ()=>setView('list'));
+    cartToggle.addEventListener('click', toggleCart);
+    closeCart.addEventListener('click', closeCartFn);
+    checkoutBtn.addEventListener('click', openCheckout);
+    clearCartBtn.addEventListener('click', ()=>{ if(confirm('¿Vaciar carrito?')){ state.cart = []; saveCart(); renderCart(); } });
+
+    // WhatsApp floating button: si carrito tiene items abre modal, si no abre chat directo
+    whatsappFloat.addEventListener('click', ()=>{
+      if(state.cart.length > 0) openCheckout();
+      else{
+        const text = encodeURIComponent('Hola! quisiera hacer un pedido.');
+        window.open(`https://wa.me/${SHOP_WA_NUMBER}?text=${text}`,'_blank');
+      }
+    });
+
+    // cancelar modal
+    cancelCheckout.addEventListener('click', ()=> closeModal());
+
+    // submit checkout -> build whatsapp message and open wa.me
+    checkoutForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const notes = document.getElementById('custNotes').value.trim();
+
+      if(!name || !phone || !address){
+        alert('Por favor completa nombre, teléfono y dirección.');
+        return;
+      }
+
+      // Construir el mensaje (texto plano con saltos de línea)
+      let msg = '*Nuevo pedido*\\n';
+      msg += `Cliente: ${name}\\n`;
+      msg += `WhatsApp: ${phone}\\n`;
+      msg += `Dirección: ${address}\\n`;
+      msg += `Notas: ${notes || '-'}\\n\\n`;
+      msg += 'Pedido:\\n';
+
+      let subtotal = 0;
+      state.cart.forEach(item => {
+        msg += `${item.title} x ${item.qty} - $${(item.price*item.qty).toFixed(2)}\\n`;
+        subtotal += item.price * item.qty;
+      });
+      msg += `\\nSubtotal: $${subtotal.toFixed(2)}\\n`;
+      msg += '\\nEnviado desde Shop in Home';
+
+      // Codificar y abrir WhatsApp
+      const encoded = encodeURIComponent(msg);
+      const url = `https://wa.me/${SHOP_WA_NUMBER}?text=${encoded}`;
+      window.open(url, '_blank');
+
+      // Opcional: preguntar si desea vaciar carrito
+      if(confirm('¿Deseas vaciar el carrito después de enviar el pedido?')){
+        state.cart = [];
+        saveCart();
+        renderCart();
+      }
+
+      closeModal();
+    });
+
+    // Helper: mostrar modal
+    function openCheckout(){ checkoutModal.classList.add('open'); checkoutModal.setAttribute('aria-hidden','false'); }
+    function closeModal(){ checkoutModal.classList.remove('open'); checkoutModal.setAttribute('aria-hidden','true'); }
+
+    /* Render functions */
+    function renderCategories(){
+      const cats = Array.from(new Set(PRODUCTS.map(p=>p.category)));
+      const all = ['Todos', ...cats];
+      categoriesEl.innerHTML = '';
+      all.forEach(cat=>{
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (cat===state.category ? ' active' : '');
+        btn.textContent = cat;
+        btn.addEventListener('click', ()=>{
+          state.category = cat;
+          document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          renderCatalog();
+        });
+        categoriesEl.appendChild(btn);
+      });
+    }
+
+    function renderCatalog(){
+      let filtered = PRODUCTS.filter(p=>{
+        const inCat = state.category === 'Todos' || p.category === state.category;
+        const inQuery = !state.query || (p.title + ' ' + p.desc + ' ' + p.category).toLowerCase().includes(state.query);
+        return inCat && inQuery;
+      });
+
+      catalogEl.classList.toggle('list', state.view==='list');
+      catalogEl.classList.toggle('grid', state.view==='grid');
+
+      catalogEl.innerHTML = '';
+
+      if(filtered.length === 0){
+        emptyState.style.display = 'block';
+        return;
+      } else {
+        emptyState.style.display = 'none';
+      }
+
+      filtered.forEach(p => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.setAttribute('data-id', p.id);
+
+        const img = document.createElement('img');
+        img.className = 'thumb';
+        img.alt = p.title;
+        img.src = p.img;
+        img.onerror = function(){ this.src = 'https://via.placeholder.com/400x300?text=Sin+imagen'; };
+
+        const info = document.createElement('div');
+        info.style.display = 'flex';
+        info.style.flexDirection = 'column';
+        info.style.gap = '6px';
+
+        const title = document.createElement('h3');
+        title.className = 'title';
+        title.textContent = p.title;
+
+        const desc = document.createElement('p');
+        desc.className = 'desc';
+        desc.textContent = p.desc;
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+
+        const price = document.createElement('div');
+        price.className = 'price';
+        price.textContent = `$${p.price.toFixed(2)}`;
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const addBtn = document.createElement('button');
+        addBtn.className = 'btn add';
+        addBtn.textContent = 'Agregar';
+        addBtn.addEventListener('click', ()=> addToCart(p.id));
+
+        const infoBtn = document.createElement('button');
+        infoBtn.className = 'btn info';
+        infoBtn.textContent = 'Detalles';
+        infoBtn.addEventListener('click', ()=> alert(`${p.title}\n\n${p.desc}\n\nPrecio: $${p.price.toFixed(2)}`));
+
+        actions.appendChild(addBtn);
+        actions.appendChild(infoBtn);
+
+        info.appendChild(title);
+        info.appendChild(desc);
+        meta.appendChild(price);
+        meta.appendChild(actions);
+
+        card.appendChild(img);
+        card.appendChild(info);
+        card.appendChild(meta);
+
+        catalogEl.appendChild(card);
+      });
+    }
+
+    function setView(v){
+      state.view = v;
+      gridBtn.classList.toggle('active', v==='grid');
+      listBtn.classList.toggle('active', v==='list');
+      renderCatalog();
+    }
+
+    /* Cart functions */
+    function loadCart(){
+      try {
+        const raw = localStorage.getItem('shop_cart_v1');
+        return raw ? JSON.parse(raw) : [];
+      } catch(e){ return []; }
+    }
+    function saveCart(){
+      localStorage.setItem('shop_cart_v1', JSON.stringify(state.cart || []));
+    }
+
+    function addToCart(productId){
+      const product = PRODUCTS.find(p=>p.id===productId);
+      if(!product) return;
+      const existing = state.cart.find(i=>i.id===productId);
+      if(existing) existing.qty += 1;
+      else state.cart.push({ id:productId, title:product.title, price:product.price, img:product.img, qty:1 });
+      saveCart();
+      renderCart();
+      flashMessage(`${product.title} agregado al carrito`);
+    }
+
+    function removeFromCart(productId){
+      state.cart = state.cart.filter(i=>i.id !== productId);
+      saveCart();
+      renderCart();
+    }
+
+    function changeQty(productId, delta){
+      const item = state.cart.find(i=>i.id===productId);
+      if(!item) return;
+      item.qty += delta;
+      if(item.qty < 1) removeFromCart(productId);
+      saveCart();
+      renderCart();
+    }
+
+    function renderCart(){
+      // update badge
+      const totalItems = state.cart.reduce((s,i)=>s + i.qty, 0);
+      cartCountEl.textContent = totalItems;
+      cartCountText.textContent = `${totalItems} artículo${totalItems!==1 ? 's' : ''}`;
+
+      // render list
+      cartList.innerHTML = '';
+      if(state.cart.length === 0){
+        cartList.innerHTML = '<div class="small">Tu carrito está vacío.</div>';
+        cartTotalEl.textContent = '$0.00';
+        return;
+      }
+
+      let subtotal = 0;
+      state.cart.forEach(item=>{
+        subtotal += item.price * item.qty;
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+
+        const img = document.createElement('img');
+        img.src = item.img;
+        img.alt = item.title;
+        img.onerror = function(){ this.src = 'https://via.placeholder.com/80?text=Sin'; };
+
+        const info = document.createElement('div');
+        info.style.flex = '1';
+
+        const t = document.createElement('div');
+        t.style.fontWeight = '700';
+        t.textContent = item.title;
+
+        const p = document.createElement('div');
+        p.className = 'small';
+        p.textContent = `$${item.price.toFixed(2)} x ${item.qty}`;
+
+        const controls = document.createElement('div');
+        controls.style.display = 'flex';
+        controls.style.gap = '6px';
+        controls.style.marginTop = '6px';
+
+        const minus = document.createElement('button');
+        minus.className = 'icon-btn';
+        minus.textContent = '−';
+        minus.addEventListener('click', ()=> changeQty(item.id, -1));
+
+        const plus = document.createElement('button');
+        plus.className = 'icon-btn';
+        plus.textContent = '+';
+        plus.addEventListener('click', ()=> changeQty(item.id, +1));
+
+        const del = document.createElement('button');
+        del.className = 'icon-btn';
+        del.textContent = '✕';
+        del.title = 'Eliminar';
+        del.addEventListener('click', ()=> removeFromCart(item.id));
+
+        controls.appendChild(minus);
+        controls.appendChild(plus);
+        controls.appendChild(del);
+
+        info.appendChild(t);
+        info.appendChild(p);
+        info.appendChild(controls);
+
+        row.appendChild(img);
+        row.appendChild(info);
+
+        cartList.appendChild(row);
+      });
+
+      cartTotalEl.textContent = `$${subtotal.toFixed(2)}`;
+    }
+
+    /* Cart drawer toggle */
+    function toggleCart(){
+      const visible = cartDrawer.style.display !== 'none';
+      if(visible) closeCartFn();
+      else openCartFn();
+    }
+    function openCartFn(){
+      cartDrawer.style.display = 'block';
+      cartDrawer.setAttribute('aria-hidden','false');
+      cartToggle.setAttribute('aria-expanded','true');
+      renderCart();
+    }
+    function closeCartFn(){
+      cartDrawer.style.display = 'none';
+      cartDrawer.setAttribute('aria-hidden','true');
+      cartToggle.setAttribute('aria-expanded','false');
+    }
+
+    /* Utilities */
+    function flashMessage(text){
+      const el = document.createElement('div');
+      el.textContent = text;
+      el.style.position = 'fixed';
+      el.style.left = '50%';
+      el.style.transform = 'translateX(-50%)';
+      el.style.bottom = '18px';
+      el.style.background = 'rgba(0,0,0,0.75)';
+      el.style.color = 'white';
+      el.style.padding = '10px 14px';
+      el.style.borderRadius = '10px';
+      el.style.zIndex = 9999;
+      el.style.fontWeight = 600;
+      document.body.appendChild(el);
+      setTimeout(()=> el.style.opacity = '0', 1400);
+      setTimeout(()=> el.remove(), 1800);
+    }
+
+    // Enter on search
+    document.getElementById('searchInput').addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){ e.preventDefault(); renderCatalog(); }
+    });
+
+    // close cart when clicking outside
+    window.addEventListener('click', (ev)=>{
+      if(!cartDrawer.contains(ev.target) && !cartToggle.contains(ev.target) && cartDrawer.style.display!=='none'){
+        closeCartFn();
+      }
+    });
+
+    // initial UI sync
+    document.addEventListener('DOMContentLoaded', ()=> {
+      document.querySelectorAll('.chip').forEach(c => {
+        if(c.textContent.trim() === state.category) c.classList.add('active');
+      });
+      renderCatalog();
+      renderCart();
+    });
+
+    // expose for debugging
+    window._SHOP = { state, PRODUCTS, addToCart, renderCatalog };
+
+  </script>
+</body>
+</html>
